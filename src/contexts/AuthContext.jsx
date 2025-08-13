@@ -10,8 +10,13 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const currentUser = await getCurrentUser()
-        setUser(currentUser)
+        const token = localStorage.getItem('token') // ✅ load saved token
+        if (token) {
+          const currentUser = await getCurrentUser()
+          setUser(currentUser)
+        } else {
+          setUser(null)
+        }
       } catch (error) {
         setUser(null)
       } finally {
@@ -22,17 +27,26 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = async (email, password) => {
-    const userObj = await authLogin(email, password)
-    setUser(userObj.user)
+    const userObj = await authLogin(email, password);
+    const data = userObj.data ? userObj.data : userObj;
+    if (data.token) {
+      localStorage.setItem('token', data.token) // ✅ save token
+    }
+    setUser(data.user || data);
   }
 
   const register = async (userData) => {
-    const userObj = await authRegister(userData)
-    setUser(userObj.user)
+    const userObj = await authRegister(userData);
+    const data = userObj.data ? userObj.data : userObj;
+    if (data.token) {
+      localStorage.setItem('token', data.token) // ✅ save token
+    }
+    setUser(data.user || data);
   }
 
   const logout = async () => {
     await authLogout()
+    localStorage.removeItem('token') // ✅ clear token
     setUser(null)
   }
 
