@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { use } from 'react'
 
 const API_URL = 'http://localhost:5000/api/auth'
 
@@ -23,8 +24,8 @@ const logout = () => {
 }
 
 const getCurrentUser = () => {
-  const user = JSON.parse(localStorage.getItem('user'))
-  return user
+  const userObj = JSON.parse(localStorage.getItem('user'))
+  return userObj ? userObj.user : null
 }
 
 export default {

@@ -23,11 +23,10 @@ const Login = ({ setAuth, setUser }) => {
     setError('')
     try {
       const response = await axios.post('/api/auth/login', inputs)
-      const { token, user } = response.data
-      localStorage.setItem('token', token)
-      setAuth(true)
-      setUser(user)
-      navigate('/dashboard')
+  localStorage.setItem('user', JSON.stringify(response.data))
+  setAuth(true)
+  setUser(response.data.user)
+  navigate('/dashboard')
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please try again.')
     } finally {

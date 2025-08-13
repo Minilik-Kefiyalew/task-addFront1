@@ -22,13 +22,13 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = async (email, password) => {
-    const user = await authLogin(email, password)
-    setUser(user)
+    const userObj = await authLogin(email, password)
+    setUser(userObj.user)
   }
 
   const register = async (userData) => {
-    const user = await authRegister(userData)
-    setUser(user)
+    const userObj = await authRegister(userData)
+    setUser(userObj.user)
   }
 
   const logout = async () => {

@@ -14,7 +14,7 @@ const Dashboard = ({ user }) => {
 
   useEffect(() => {
     if (user) {
-      setUserId(user._id)
+      setUserId(user.id)
     }
   }, [user])
 

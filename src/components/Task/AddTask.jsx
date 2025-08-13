@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import axios from 'axios'
+import tasksService from '../../services/tasks'
 
 const AddTask = ({ userId, updateStats }) => {
   const [formData, setFormData] = useState({
@@ -21,7 +22,7 @@ const AddTask = ({ userId, updateStats }) => {
     setMessage(null)
 
     try {
-      const response = await axios.post('/api/tasks', {
+      const response = await tasksService.createTask({
         ...formData,
         userId
       })
@@ -40,7 +41,7 @@ const AddTask = ({ userId, updateStats }) => {
 
       // Update stats if callback provided
       if (updateStats) {
-        updateStats([response.data])
+        updateStats([response])
       }
 
     } catch (err) {
