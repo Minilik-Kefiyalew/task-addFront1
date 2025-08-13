@@ -35,4 +35,4 @@ const Home = ({ isAuthenticated, setAuth, setUser }) => {
   )
 }
 
-export default Home
+export default Home;
