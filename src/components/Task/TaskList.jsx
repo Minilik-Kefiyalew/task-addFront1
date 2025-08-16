@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import tasksService from '../../services/tasks'; 
-const TaskList = ({ userId, updateStats }) => {
+import tasksService from '../../services/tasks';
+
+const TaskList = ({ userId, updateStats, refreshTrigger }) => {  // Added refreshTrigger prop
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState({ text: '', type: '' });
@@ -18,12 +19,13 @@ const TaskList = ({ userId, updateStats }) => {
       setLoading(false);
       setTasks([]);
     }
-  }, [userId]);
+  }, [userId, refreshTrigger]);  // Added refreshTrigger to dependencies
 
   const fetchTasks = async () => {
     try {
+      setLoading(true);
       const userTasks = await tasksService.fetchUserTasks(userId);
-      console.log('User Tasks API Response:', userTasks); // Log the full API response
+      console.log('User Tasks API Response:', userTasks);
       setTasks(userTasks.tasks || []);
       if (updateStats) updateStats(userTasks.tasks || []);
     } catch (error) {
@@ -43,7 +45,7 @@ const TaskList = ({ userId, updateStats }) => {
     try {
       await tasksService.deleteTask(id);
       showMessage('Task deleted successfully!', 'success');
-      fetchTasks();
+      fetchTasks();  // Refresh after deletion
     } catch (error) {
       showMessage('Failed to delete task', 'error');
     }
@@ -68,7 +70,7 @@ const TaskList = ({ userId, updateStats }) => {
       await tasksService.updateTask(id, editForm);
       showMessage('Task updated successfully!', 'success');
       setEditingId(null);
-      fetchTasks();
+      fetchTasks();  // Refresh after update
     } catch (error) {
       showMessage('Failed to update task', 'error');
     }
@@ -97,7 +99,7 @@ const TaskList = ({ userId, updateStats }) => {
       ) : (
         <div className="space-y-4">
           {tasks.map((task) => (
-            <div key={task.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+            <div key={task._id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
               {editingId === task._id ? (
                 <div className="space-y-3">
                   <input
@@ -129,7 +131,7 @@ const TaskList = ({ userId, updateStats }) => {
                   </select>
                   <div className="flex space-x-2 pt-2">
                     <button
-                      onClick={() => handleUpdate(task.id)}
+                      onClick={() => handleUpdate(task._id)}
                       className="px-4 py-2 bg-primary-600 text-white rounded hover:bg-primary-700 transition-colors"
                     >
                       Save
@@ -164,7 +166,7 @@ const TaskList = ({ userId, updateStats }) => {
                         Edit
                       </button>
                       <button
-                        onClick={() => handleDelete(task.id)}
+                        onClick={() => handleDelete(task._id)}
                         className="text-red-600 hover:text-red-800 transition-colors"
                       >
                         Delete

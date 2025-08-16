@@ -11,6 +11,7 @@ const Dashboard = ({ user }) => {
     inProgress: 0,
     pending: 0
   })
+  const [refreshTrigger, setRefreshTrigger] = useState(0) // Added refresh trigger state
 
   useEffect(() => {
     if (user) {
@@ -26,6 +27,11 @@ const Dashboard = ({ user }) => {
       pending: tasks.filter(t => t.status === 'pending').length
     }
     setStats(newStats)
+  }
+
+  // Function to trigger refresh of TaskList
+  const handleTaskAdded = () => {
+    setRefreshTrigger(prev => prev + 1) // Increment to trigger refresh
   }
 
   return (
@@ -77,10 +83,18 @@ const Dashboard = ({ user }) => {
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-1">
-            <AddTask userId={userId} updateStats={updateStats} />
+            <AddTask 
+              userId={userId} 
+              updateStats={updateStats} 
+              onTaskAdded={handleTaskAdded}  // Pass the refresh handler
+            />
           </div>
           <div className="lg:col-span-2">
-            <TaskList userId={userId} updateStats={updateStats} />
+            <TaskList 
+              userId={userId} 
+              updateStats={updateStats} 
+              refreshTrigger={refreshTrigger}  // Pass the refresh trigger
+            />
           </div>
         </div>
       </div>

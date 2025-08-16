@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import axios from 'axios'
 import tasksService from '../../services/tasks'
 
-const AddTask = ({ userId, updateStats }) => {
+const AddTask = ({ userId, updateStats, onTaskAdded }) => {  // Added onTaskAdded prop
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -42,6 +41,11 @@ const AddTask = ({ userId, updateStats }) => {
       // Update stats if callback provided
       if (updateStats) {
         updateStats([response])
+      }
+
+      // Refresh task list
+      if (onTaskAdded) {
+        onTaskAdded()
       }
 
     } catch (err) {
